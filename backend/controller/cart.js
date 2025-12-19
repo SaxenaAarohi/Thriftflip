@@ -1,0 +1,39 @@
+import pool from "../db/index.js";
+export const cart = async (req, res) => {
+   try {
+      const { userId, cart } = req.body;
+
+      const items = cart.map(item => (
+         {
+            product: {
+               id: item.id,
+               title: item.title,
+               price: item.price,
+               img_url: item.img_url,
+               size: item.size
+            },
+            quantity: item.quantity || 1
+
+         }));
+
+      const query = `
+   insert into cart (user_id,items)
+   values ($1 , $2)
+    ON CONFLICT (user_id)
+      DO UPDATE SET items = EXCLUDED.items, updated_at = NOW()
+      RETURNING *;
+   `
+
+      const values = [userId, JSON.stringify(items)];
+
+      const result = await pool.query(query, values);
+
+      res.json({ success: true, cart: result.rows[0] });
+
+   }
+   catch(error){
+      console.error("Error saving cart:", error);
+      res.status(500).json({ error: "Failed to save cart" });
+   }
+
+}
