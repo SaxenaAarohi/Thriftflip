@@ -3,7 +3,7 @@ import cors from 'cors';
 import pool from './db/index.js';
 import cartRouter from './routes/cart.js';
 import createuser from './routes/createuser.js';
-
+import getproducts from './routes/products.js';
 
 const app = express();
 
@@ -20,6 +20,7 @@ app.get('/product', async (req, res) => {
   res.json(result.rows);
 })
 
+app.use("/api/products",getproducts);
  app.use("/api/user", createuser);
  app.use("/api/cart", cartRouter);
 

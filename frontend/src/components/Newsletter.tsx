@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { use } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export const Newsletter = () => {
+  const navigate = useNavigate();
   return (
     <section className="bg-pop-dark py-20 relative overflow-hidden">
       {/* Background Elements */}
@@ -17,14 +19,10 @@ export const Newsletter = () => {
             <p className="text-slate-300 mb-10 text-lg max-w-md">
               Our best vintage pieces sell out in minutes. Join the club to get the password 1 hour before everyone else.
             </p>
-            <div className="flex gap-2 max-w-md bg-white/5 p-1.5 rounded-xl border border-white/10">
-              <input
-                type="email"
-                placeholder="your@email.com"
-                className="flex-1 bg-transparent border-none px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-0 font-medium"
-              />
-              <button className="bg-pop-blue text-slate-900 px-8 py-3 rounded-lg font-black hover:bg-pop-blue/90 hover:scale-105 transition-all">
-                JOIN
+            <div className="flex gap-2 max-w-md  p-1.5 rounded-xl ">
+              <button 
+              className="bg-pop-blue text-slate-900 px-8 py-3 rounded-lg font-black hover:bg-pop-blue/90 hover:scale-105 transition-all">
+                JOIN AS A SELLER
               </button>
             </div>
           </div>

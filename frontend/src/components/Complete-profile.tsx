@@ -36,7 +36,11 @@ const Complete_profile = () => {
             }
         );
 
-        const data = res.json();
+        const data = await res.json();
+        if(formData.role == "seller"){
+            navigate('/seller');
+        }
+        else
         navigate('/');
     };
 

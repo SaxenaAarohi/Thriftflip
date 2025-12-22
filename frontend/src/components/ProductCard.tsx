@@ -3,16 +3,23 @@
 import { ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { useCartStore } from "../store/useCartStore";
+import { useUser } from "@clerk/clerk-react";
+import synctoDB from "../helper/synctodb";
 
 
 export const ProductCard = ({ product }: ProductCardProps) => {
+
+  
+  const {user} = useUser();
+  const userId = user?.id;
 
   const addtoCart = useCartStore((state)=>state. addToCart);
   const [isadded,setisadded] = useState(false);
 
   function handleadd() {
      setisadded(true);
-     addtoCart(product);
+     const updated = addtoCart(product);
+     synctoDB(userId,updated);
   }
 
   return (

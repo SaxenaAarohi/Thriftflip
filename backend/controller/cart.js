@@ -31,9 +31,27 @@ export const cart = async (req, res) => {
       res.json({ success: true, cart: result.rows[0] });
 
    }
-   catch(error){
+   catch (error) {
       console.error("Error saving cart:", error);
       res.status(500).json({ error: "Failed to save cart" });
    }
 
+}
+export const getcart = async (req, res) => {
+   try {
+      const { userId } = req.params;
+
+      if (!userId) {
+         return res.status(400).json({ error: "User ID required" });
+      }
+
+      const query = `Select * from cart 
+     where user_id = $1`;
+
+      const result = await pool.query(query,[userId]);
+      res.status(200).json(result.rows[0]?.items || []);
+   } catch (err) {
+     console.error("GET CART ERROR:", err);
+     res.status(500).json({ error: "Internal Server Error" });
+   }
 }

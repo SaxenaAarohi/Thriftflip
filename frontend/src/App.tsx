@@ -9,33 +9,40 @@ import Complete_profile from "./components/Complete-profile";
 import { useEffect } from "react";
 import { useUser } from "@clerk/clerk-react";
 import { useCartStore } from "./store/useCartStore";
+import synctoDB from "./helper/synctodb";
+import SellerHome from "./components/SellerHome";
+import CheckRole from "./components/CheckRole";
 
 
 const App = () => {
 
-    const { user } = useUser(); 
-   
+  const { user } = useUser();
   const cart = useCartStore((state) => state.cart);
+  const setCart = useCartStore((state) => state.setCart);
+  const clearcart = useCartStore((state) => state.clearcart);
 
   useEffect(() => {
-    if (user && cart.length > 0) {
-         const syncCart = async () => {
-  
-        try {
-          const res = await fetch("http://localhost:5000/api/cart", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId: user.id, cart }),
-          });
-          const data = await res.json();
-          console.log("Cart synced:", data);
+    async function handlelogin() {
+      const res = await fetch(`http://localhost:5000/api/cart/${user?.id}`);
+      const dbcart = await res.json();
 
-        } catch (err) {
-          console.error("Failed to sync cart:", err);
-        }
-      };
+      if (cart.length > 0 && dbcart.length === 0)
+        synctoDB(user?.id, cart);
 
-      syncCart();
+      else {
+        const normalized = dbcart.map(item => ({
+          ...item.product,
+          quantity: item.quantity
+        }));
+        
+        setCart(normalized);
+      }
+    }
+    if(user) {
+      handlelogin();
+    }
+    else {
+      clearcart();
     }
   }, [user]);
 
@@ -44,6 +51,8 @@ const App = () => {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/seller" element={<SellerHome />} />
+          <Route path="/checkrole" element={<CheckRole />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/signup" element={<Sign_up />} />
           <Route path="/login" element={<Login />} />

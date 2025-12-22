@@ -1,40 +1,41 @@
 //@ts-nocheck
-import { Trash2 } from "lucide-react";
+import { SignalHigh, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useUser } from "@clerk/clerk-react";
 import { Navigation } from "./Navigation";
 import { useCartStore } from "../store/useCartStore";
+import synctoDB from "../helper/synctodb";
 
 export default function CartPage() {
+
+    const {user} = useUser();
+    const userId = user?.id;
 
     const cartItems = useCartStore((state) => state.cart);
     const addtoCart = useCartStore((state) => state.addToCart);
     const decrement = useCartStore((state)=>state.decrement);
     const removeitem = useCartStore((state)=> state.removeitem);
-     
-    const [products, setProducts] = useState(cartItems);
+
     const [subtotal, setSubtotal] = useState(0);
 
     useEffect(() => {
-        const totalquantity = products.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const totalquantity = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
         setSubtotal(totalquantity);
-    }, [products]);
-
-    useEffect(() => {
-        setProducts(cartItems); 
     }, [cartItems]);
 
-
-
     function handledelete(item) {
-      removeitem(item);
+     const updatedcart=  removeitem(item);
+      synctoDB(userId,updatedcart)
     }
 
     function increment(item) {
-        addtoCart(item);
+       const updatedcart =  addtoCart(item);
+       synctoDB(userId,updatedcart)
     }
 
     function handledecrement(item) {
-       decrement(item);
+        const updatedcart =   decrement(item);
+       synctoDB(userId,updatedcart)
     }
 
     return (
@@ -57,7 +58,8 @@ export default function CartPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
                     <div className="lg:col-span-2 flex flex-col gap-6">
-                        {products.map((item) => (
+                        {cartItems.length > 0 ?
+                        cartItems.map((item) => (
                             <div key={item.id}
                                 className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex gap-5 items-center">
 
@@ -100,7 +102,9 @@ export default function CartPage() {
                                     </button>
                                 </div>
                             </div>
-                        ))}
+                        ))
+                        : <p>No Items in Cart</p>
+                    }
                     </div>
 
                     <div className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 h-fit sticky top-24">
